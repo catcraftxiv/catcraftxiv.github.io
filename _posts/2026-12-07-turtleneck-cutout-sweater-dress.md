@@ -15,7 +15,7 @@ current view: source
 Long sweater with individually toggleable parts and panties.
 
 ### 6.99 USD OR 10 USD TIER
-> *Get the mod at [patreon]. Public after 02.03.2027!*
+> *Get the mod at [patreon]. Public after 07.03.2027!*
 
 - Replaces: Winter Sweater, Southern Seas Tanga
 - Sizes:
