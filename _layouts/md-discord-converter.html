@@ -143,7 +143,8 @@
     #converted.show,
     #patreon.show,
     #boosty.show,
-    #xma.show {
+    #xma.show,
+    #modpack.show {
       display: block;
     }
 
@@ -251,6 +252,7 @@
       <button id="patreonBtn">to Patreon</button>
       <button id="boostyBtn">to Boosty</button>
       <button id="xmaBtn">to XMA</button>
+      <button id="modpackBtn">to Modpack</button>
       <!-- <button id="copyBtn">📜</button> -->
       <button id="themeToggle">🌗</button>
     </div>
@@ -262,6 +264,7 @@
     <div id="patreon" class="output" tabindex="0" contenteditable="true" spellcheck="false"></div>
     <div id="boosty" class="output" tabindex="0" contenteditable="true" spellcheck="false"></div>
     <div id="xma" class="output" tabindex="0" contenteditable="true" spellcheck="false"></div>
+    <div id="modpack" class="output" tabindex="0" contenteditable="true" spellcheck="false"></div>
   </div>
 
   <script>
@@ -271,10 +274,12 @@
       const convertedOutput = document.getElementById("converted");
       const patreonOutput = document.getElementById("patreon");
       const boostyOutput = document.getElementById("boosty");
+      const modpackOutput = document.getElementById("modpack");
       const previewBtn = document.getElementById("previewBtn");
       const convertBtn = document.getElementById("convertBtn");
       const patreonBtn = document.getElementById("patreonBtn");
       const boostyBtn = document.getElementById("boostyBtn");
+      const modpackBtn = document.getElementById("modpackBtn");
       const copyBtn = document.getElementById("copyBtn");
       const themeToggle = document.getElementById("themeToggle");
 
@@ -401,6 +406,102 @@
 
         console.log("Boosty FINAL:\n", finalContent);
         boostyOutput.innerHTML = marked.parse(finalContent);
+      }
+
+
+      // Преобразует содержимое Post.md в формат «Описание модпака.md».
+      // Используются только данные исходного поста; блок Row list не создаётся.
+      function updateModpack() {
+        try {
+          const source = stripYamlFrontMatter(markdownInput.value)
+            .replace(/\r\n?/g, "\n");
+
+          // Собираем определения ссылок, чтобы заменить [имя] на обычный текст.
+          const linkMap = {};
+          const linkDefinitionRegex = /^\[([^\]]+)\]:\s*(\S+)\s*$/gm;
+          let linkMatch;
+          while ((linkMatch = linkDefinitionRegex.exec(source)) !== null) {
+            linkMap[linkMatch[1]] = linkMatch[2];
+          }
+
+          // Отбрасываем технический блок ссылок и комментариев в конце поста.
+          const commentsStart = source.search(/^\[\/\/\]:\s*#\s*\(Comments & links:?\)\s*$/im);
+          const body = commentsStart >= 0 ? source.slice(0, commentsStart) : source;
+          const lines = body.split("\n");
+
+          // Убираем цену, Patreon-призыв и предупреждение, которых нет в описании модпака.
+          const filteredLines = lines.filter(line =>
+            !/^###\s*\d+(?:\.\d+)?\s*USD\s+OR\s+\d+(?:\.\d+)?\s*USD\s+TIER\s*$/i.test(line.trim()) &&
+            !/^>\s*\*Get the mod at \[patreon\].*\*$/i.test(line.trim())
+          );
+
+          // Формируем блок характеристик из исходного маркированного списка.
+          const featureLines = [];
+          let insideFeatures = false;
+
+          for (const line of filteredLines) {
+            if (/^\s*-\s+/.test(line)) {
+              insideFeatures = true;
+              const indent = (line.match(/^\s*/) || [""])[0].length;
+              let item = line.replace(/^\s*-\s+/, "").trim();
+
+              // В образце описания модпака размеры YAB+ и Rue+ указаны без WC/SC.
+              if (/^(YAB\+|Rue\+)\s/.test(item)) {
+                item = item.replace(/\s*&\s*WC\/SC\b/i, "");
+              }
+
+              featureLines.push(indent > 0 ? `✦✦  ${item}` : `✦ ${item}`);
+            } else if (insideFeatures && line.trim() === "") {
+              // Пустая строка завершает список характеристик.
+              insideFeatures = false;
+            }
+          }
+
+          // Извлекаем описание — первый обычный абзац до блока характеристик.
+          let description = "";
+          for (const line of filteredLines) {
+            const value = line.trim();
+            if (!value) continue;
+            if (/^[-*]\s+/.test(value) || /^###/.test(value) || /^>/.test(value)) break;
+            description = value;
+            break;
+          }
+
+          // Создаём короткую социальную строку на основе исходного упоминания Twitter.
+          const socialLine = "Feel free to post your screenshots with #catcraftxiv hashtag on twitter and bsky";
+
+          // Извлекаем благодарности, сохраняя имена из исходного файла.
+          const thankYouLines = filteredLines
+            .filter(line => /^\s*\*Thank you\b/i.test(line.trim()))
+            .map(line => {
+              let value = line.trim().replace(/^\*/, "").replace(/\*$/, "");
+              value = value.replace(/\[([^\]]+)\]/g, (match, name) => name);
+              return value;
+            });
+
+          // Собираем результат в том же порядке, что и образец целевого файла.
+          const sections = [];
+          if (featureLines.length) sections.push(featureLines.join("\n"));
+          if (description) sections.push(description);
+          sections.push(socialLine);
+          sections.push("────── ౨✦ৎ ──────");
+          if (thankYouLines.length) sections.push(thankYouLines.join("\n\n"));
+
+          modpackOutput.textContent = sections.join("\n\n").trim();
+        } catch (error) {
+          // Показываем подробную диагностику, чтобы сбой конвертации был понятен.
+          const details = [
+            "Ошибка конвертации в Modpack.",
+            `Тип: ${error && error.name ? error.name : "Неизвестная ошибка"}`,
+            `Сообщение: ${error && error.message ? error.message : String(error)}`,
+            error && error.stack ? `Стек:\n${error.stack}` : "Стек вызовов недоступен."
+          ];
+          modpackOutput.textContent = details.join("\n");
+          console.error("to Modpack conversion failed:", error, {
+            inputLength: markdownInput.value.length,
+            inputPreview: markdownInput.value.slice(0, 500)
+          });
+        }
       }
 
       function updateXMA() {
@@ -533,6 +634,7 @@
         updatePatreon();
         updateBoosty();
         updateXMA();
+        updateModpack();
       });
 
       previewBtn.addEventListener("click", () => {
@@ -541,6 +643,7 @@
         patreonOutput.classList.remove("show");
         boostyOutput.classList.remove("show");
         document.getElementById("xma").classList.remove("show");
+        modpackOutput.classList.remove("show");
         updatePreview();
       });
 
@@ -550,6 +653,7 @@
         patreonOutput.classList.remove("show");
         boostyOutput.classList.remove("show");
         document.getElementById("xma").classList.remove("show");
+        modpackOutput.classList.remove("show");
         convertMarkdown();
       });
 
@@ -559,6 +663,7 @@
         convertedOutput.classList.remove("show");
         boostyOutput.classList.remove("show");
         document.getElementById("xma").classList.remove("show");
+        modpackOutput.classList.remove("show");
         updatePatreon();
       });
 
@@ -568,6 +673,7 @@
         convertedOutput.classList.remove("show");
         patreonOutput.classList.remove("show");
         document.getElementById("xma").classList.remove("show");
+        modpackOutput.classList.remove("show");
         updateBoosty();
       });
 
@@ -578,6 +684,16 @@
         patreonOutput.classList.remove("show");
         boostyOutput.classList.remove("show");
         updateXMA();
+      });
+
+      modpackBtn.addEventListener("click", () => {
+        modpackOutput.classList.add("show");
+        previewOutput.classList.remove("show");
+        convertedOutput.classList.remove("show");
+        patreonOutput.classList.remove("show");
+        boostyOutput.classList.remove("show");
+        document.getElementById("xma").classList.remove("show");
+        updateModpack();
       });
 
       if (copyBtn) {
@@ -655,6 +771,7 @@
       updatePatreon();
       updateBoosty();
       updateXMA();
+      updateModpack();
     });
   </script>
 </body>
