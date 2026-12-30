@@ -152,7 +152,9 @@
       white-space: normal;
     }
 
-    #converted {
+    #converted,
+    #modpack {
+      /* В этих форматах переносы строк являются частью текстового результата. */
       white-space: pre-wrap;
     }
 
@@ -637,62 +639,45 @@
         updateModpack();
       });
 
+      // Показывает одну выбранную панель и скрывает все остальные.
+      // Централизованное переключение не даёт вкладкам случайно накладываться.
+      function showOutput(outputElement) {
+        document.querySelectorAll(".container > .output").forEach(output => {
+          output.classList.remove("show");
+        });
+
+        outputElement.classList.add("show");
+      }
+
+      // --- Обработчики существующих вкладок редактора ---
       previewBtn.addEventListener("click", () => {
-        previewOutput.classList.add("show");
-        convertedOutput.classList.remove("show");
-        patreonOutput.classList.remove("show");
-        boostyOutput.classList.remove("show");
-        document.getElementById("xma").classList.remove("show");
-        modpackOutput.classList.remove("show");
+        showOutput(previewOutput);
         updatePreview();
       });
 
       convertBtn.addEventListener("click", () => {
-        convertedOutput.classList.add("show");
-        previewOutput.classList.remove("show");
-        patreonOutput.classList.remove("show");
-        boostyOutput.classList.remove("show");
-        document.getElementById("xma").classList.remove("show");
-        modpackOutput.classList.remove("show");
+        showOutput(convertedOutput);
         convertMarkdown();
       });
 
       patreonBtn.addEventListener("click", () => {
-        patreonOutput.classList.add("show");
-        previewOutput.classList.remove("show");
-        convertedOutput.classList.remove("show");
-        boostyOutput.classList.remove("show");
-        document.getElementById("xma").classList.remove("show");
-        modpackOutput.classList.remove("show");
+        showOutput(patreonOutput);
         updatePatreon();
       });
 
       boostyBtn.addEventListener("click", () => {
-        boostyOutput.classList.add("show");
-        previewOutput.classList.remove("show");
-        convertedOutput.classList.remove("show");
-        patreonOutput.classList.remove("show");
-        document.getElementById("xma").classList.remove("show");
-        modpackOutput.classList.remove("show");
+        showOutput(boostyOutput);
         updateBoosty();
       });
 
       xmaBtn.addEventListener("click", () => {
-        document.getElementById("xma").classList.add("show");
-        previewOutput.classList.remove("show");
-        convertedOutput.classList.remove("show");
-        patreonOutput.classList.remove("show");
-        boostyOutput.classList.remove("show");
+        showOutput(document.getElementById("xma"));
         updateXMA();
       });
 
+      // --- Новая вкладка: преобразование Post.md в описание модпака ---
       modpackBtn.addEventListener("click", () => {
-        modpackOutput.classList.add("show");
-        previewOutput.classList.remove("show");
-        convertedOutput.classList.remove("show");
-        patreonOutput.classList.remove("show");
-        boostyOutput.classList.remove("show");
-        document.getElementById("xma").classList.remove("show");
+        showOutput(modpackOutput);
         updateModpack();
       });
 
