@@ -7,7 +7,7 @@ permalink: /catalogue/pajama-shorts-and-top/
 tweets:
   - 
 videos:
-  - 
+  - https://youtu.be/9HdPVy_lZjE
 current view: source
 ---
 
@@ -35,8 +35,8 @@ Feel free to use `#catcraftxiv` tag on [twitter] and stuff! I will be glad seein
 [//]: # (Comments & links:)
 
 [//]: # (Download links:)
-[patreon]: https://www.patreon.com/catcraftFFXIV/posts/turtleneck-dress-177459746
-[boosty]: https://boosty.to/miaumori/posts/8800fdea-e35e-4a94-aa9a-4fd0845a3364
+[patreon]: https://www.patreon.com/catcraftFFXIV/posts/pajama-shorts-179842539
+[boosty]: https://boosty.to/miaumori/posts/8199a5a9-1f23-4788-86a7-8bebfd3fe2f3
 [heliosphere]: /
 
 [//]: # (Links that same for all releases)
@@ -75,3 +75,4 @@ Feel free to use `#catcraftxiv` tag on [twitter] and stuff! I will be glad seein
 [//]: # (Social profiles:)
 [twitter]: https://x.com/hashtag/catcraftxiv
 [bluesky]: https://bsky.app/hashtag/catcraftxiv
+
